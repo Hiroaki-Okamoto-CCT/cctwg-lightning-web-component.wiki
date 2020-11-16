@@ -16,13 +16,18 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
 タイトル：Hello World
 - 概要／環境構築
     - 概要
-        - SPA(Single Page Application)
-        - 単一のWebページでアプリケーションを構成する設計構造の名称
-        - trelloのカンバンボードのように、ページ遷移を挟むことなく、一つのページ内で全ての操作が完結する
+        - LWCはSPA(Single Page Application)を前提としている
+        - SPAとは、単一のWebページでアプリケーションを構成する設計構造の一般的名称で、たとえば[こちら](https://digitalidentity.co.jp/blog/creative/about-single-page-application.html)の記事が詳しい
     - Why
-    - メリット／デメリット
-        - 動作性の向上
-        - 
+    - メリット
+        - パフォーマンス：ページを構成する部位（コンポーネント）ごとにデータ取得⇒描画更新が容易。
+        - 再利用性：コンポーネントは他のページやコンポーネントから再利用できる
+        - 保守性：コンポーネントごとにコードを管理でき、かつViewとロジックの分離により独立性・Testabilityの高いコードが書ける
+    - デメリット
+        - 初期読み込み：一般的には初期読み込みからJSによってページが構築されるまでの時間が長い（Salesforceでは不明）
+        - 情報量がまだ少ない：ReactやViewなどと比べると情報量やライブラリの数が少ない。
+        - データ管理の仕組みが整っていない（？）：ReduxやVuexのような洗練されたデータ管理の仕組みが存在しないため、大規模なSPAとなるときっと苦労する
+        - 技術者が少ない
     - コンポーネントのつくり方
 - コンポーネントのシーケンス（Lifecycle）
 - サーバー間通信(MVC)とJSのAJAX(MVVM)との違い（セキュリティ）
