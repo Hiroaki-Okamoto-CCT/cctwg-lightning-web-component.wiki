@@ -34,6 +34,7 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
         - 技術者が少ない
     - コンポーネントのつくり方／環境構築(500)
 - コンポーネントのシーケンス（Lifecycle）(750)
+    - Salesforceリソースの取得方法とタイミング
 - サーバー間通信(MVC)とJSのAJAX(MVVM)との違い（セキュリティ）(750)
 - コンポーネント間のデータ受け渡し
     - 親から子供へのデータアクセス（参照、更新）
