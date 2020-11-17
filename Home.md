@@ -39,4 +39,6 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
 - デザインで使えるテンプレート(SLDS)
     - モーダル
 - Sample    
-　
+
+- 課題
+-- 他のフレームワークに比べて使えるモジュールが少ない（NPMで取ってこれるパーツ）
