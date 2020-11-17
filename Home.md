@@ -21,7 +21,7 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
         - 背景（リリース時期とか謳い文句、現状）
         - Why（既存構成（Visualforce、Auraコンポーネントの違い））
         - Lightning Web Component(LWC)はReactやVueなどのように、リアクティブなUIを持つWEBアプリ≒Single Page Application(SPA)を構築するのに適したSalesforceにおけるUI構築技術であり、Web Componentsを根底に実現されている。
-    - メリット(250)
+    - メリット(500)
         - なぜLightning Web Componentを選んだのか？LWCにする事でどんなメリットが
         - パフォーマンス：ページを構成する部位（コンポーネント）ごとにデータ取得⇒描画更新が容易。
         - 再利用性：コンポーネントは他のページやコンポーネントから再利用できる
