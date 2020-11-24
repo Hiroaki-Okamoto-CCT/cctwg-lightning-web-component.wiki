@@ -35,6 +35,83 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
         - データ管理の仕組みが整っていない（？）：ReduxやVuexのような洗練されたデータ管理の仕組みが存在しないため、大規模なSPAとなるときっと苦労する
         - 技術者が少ない
     - コンポーネントのつくり方／環境構築(500)
+        - 環境構築
+          - LWCはTrailheadなどにおいても[VSCode](https://code.visualstudio.com/)を使うことを前提としているため、ここではVSCodeで環境構築する手順を記載する
+           1. VSCodeをインストールしていない場合はインストールする
+           2. [Salesforce Extension Pack](https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-vscode)をVSCodeの拡張機能としてインストールする
+           3. VSCode上で[コマンドパレット](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette)を`CTRL+SHIFT+P`で開き、`SFDX: Create Project with Manifest (SFDX: マニフェストファイルを使用してプロジェクトを作成)`を実行する。このコマンドによって、Salesforce開発に必要なファイルとフォルダ構成が自動生成される。
+※「with Manifest」とするのはSandBoxや本番環境を使う場合はManifestファイルでソースの追跡が必要なため
+           4. テンプレートは「標準」を使用する
+           5.  `SFDX: Authorize an Org (SFDX: 組織を認証)`で組織を認証する
+           6.  `SFDX: Retrieve Source in Manifest from Org (SFDX: マニフェストファイルのソースを組織から取得) `で組織のソース一式を取得
+        - LWCコンポーネントの作成
+           - VSCode上の「LWC」ディレクトリを右クリックし「SFDX:Create Lightning Web Component」を選択すると`html`, `js`, `meta`ファイルがそれぞれ生成される
+
+           1. コンポーネントクラスの定義
+              - まず、Javascriptファイルにコンポーネントクラスを定義する。クラスは`LightningElement`を継承し作成する必要がある
+              ```:lwcSettingWizard.js
+              import { LightningElement, track } from 'lwc';
+              
+              export default class LwcSettingWizard extends LightningElement {
+              }
+              ```
+
+           2. 変数定義
+              - データを格納する変数をクラス内に定義する。クラス内に定義した変数は、同コンポーネントのhtmlソースから参照が可能となる。
+
+              ```:lwcSettingWizard.js
+              export default class LwcSettingWizard extends LightningElement {
+                  basicSettings;
+              }
+              ```
+              
+              - 変数を外部のコンポーネントにも公開したい場合、`@api`属性を付与する
+              
+              ```:lwcSettingWizard.js
+              import { LightningElement, api } from 'lwc';
+              export default class LwcSettingWizard extends LightningElement {
+                  // 他のコンポーネントに公開する場合
+                  @api basicSettings;
+              }
+              ```
+              - クラス内で定義した変数については、変数の値が変更されると、同名のコンポーネント(html）は再レンダリングされる。
+           3. データの取得
+              - salesforceからデータを取得する方法としては、`@wire`を使うもしくは、Apexクラスのstatic関数を呼び出す方法がある
+
+              ```:lwcSettingWizard.js
+              import { LightningElement, track } from 'lwc';
+              import getBasicSettings from '@salesforce/apex/SettingWizardControllerStubStep2.getBasicSettings';
+              
+              export default class LwcSettingWizard extends LightningElement {
+                  basicSettings;
+                  connectedCallback(){
+                      getBasicSettings().then(
+                          result=>{
+                              this.basicSettings = result;
+                          }
+                      )
+                  }
+              }
+              ```
+           4. ビュー(HTML)の作成  
+              -  `template`タグ以下にHTMLを記述する  
+              -  `{変数名}`でjsクラスで定義した同名コンポーネントの変数にアクセスができる  
+              -  `template`構文を用いて、for分などの独自の処理を実行できる  
+              -  別のコンポーネントへのアクセスの際には、ケバブケースでコンポーネントを指定する  
+                  -  例：`basicSettingListItem`というコンポーネントを使用する場合、`c-basic-setting-list-item`のように指定する必要がある（「c」は標準ネームスペース）
+
+              ```:lwcSettingWizard.html
+              <template>
+                  <div class="container">
+                      <template for:each={basicSettings} for:item="basicSetting">
+                          <c-basic-setting-list-item
+                              key={basicSetting.Id} 
+                              basic-setting={basicSetting} >
+                          </c-basic-setting-list-item>
+                      </template>
+                  </div>
+              </template>
+              ```
 - コンポーネントのシーケンス（Lifecycle）(750)
     - Salesforceリソースの取得方法とタイミング
 - サーバー間通信(MVC)とJSのAJAX(MVVM)との違い（セキュリティ）(750)
