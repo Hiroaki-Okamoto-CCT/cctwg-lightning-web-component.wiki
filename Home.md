@@ -112,8 +112,175 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
                   </div>
               </template>
               ```
-- コンポーネントのシーケンス（Lifecycle）(750)
-    - Salesforceリソースの取得方法とタイミング
+# コンポーネントのシーケンス（Lifecycle）(750)
+LWCのコンポーネントが生成されてから、DOMに挿入されページがレンダリングされるまでには下記のような過程をたどる。LWCではこの過程の途中で任意の処理が行えるように、いくつかのライフサイクルフックが用意されている。
+![画像の説明](https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component/wiki/phase-mount.png)
+## ①constructor()
+LWCでは、構築の初段階としてDOMに挿入する空のElemenを生成する(`document.createElement`相当)。
+そのあとに、javascriptで定義したコンポーネントのインスタンスが生成され、最初のライフサイクルフックである`constructor`が呼び出される。
+
+
+### できること
+- クラスのプロパティに値を設定する
+```js
+import { LightningElement, track } from 'lwc';
+
+export default class LifeCycle extends LightningElement {
+     @track variable;    
+     constructor() {
+        super();
+         this.variable = "test";
+     }
+}
+```
+- APEXメソッドの呼び出し
+```js
+import { LightningElement, track } from 'lwc';
+import getContactList from '@salesforce/apex/ContactController.getContactList';
+
+export default class LifeCycle extends LightningElement {
+    @track contacts;
+    constructor() {
+        super();
+        getContactList()
+            .then(result => {
+                this.contacts = result;
+            })
+           
+    }
+
+}
+```
+
+### できないこと
+- @api属性を持つPublic変数に対して操作を行うこと（まだ親コンポーネントからのデータを受け取っていないため）
+```js
+import { LightningElement, track } from 'lwc';
+
+export default class LifeCycle extends LightningElement {
+     @track variable;    
+     @api prop;
+     constructor() {
+        super();
+         this.variable = this.prop['myData']; // NG! propにはまだデータは渡されていない
+     }
+}
+```
+- 自身のElementの属性や子要素となるElementの操作（自身のElementの属性や子要素となるElementはまだ存在していないため）
+```html:html
+<template>
+    <div>
+        sfbgfn
+    </div>
+    <lightning-button label="check access"></lightning-button>
+    <h1>abcd</h1>
+</template>
+```
+```js:js
+import { LightningElement, track } from 'lwc';
+
+export default class LifeCycle extends LightningElement {
+    @track variable;   
+   connectedCallback(){
+   // this.templateがundefinedなため、下記コードはNG
+  //      console.log(this.template.querySelector('lightning-button'));
+  //      console.log(this.template.querySelector('div'));
+   }    
+}
+```
+
+## ②connectedCallback()
+DOMに対して要素が挿入された後に、このフックが呼び出される（※）。
+
+参考）[constructorとconnectedCallbackの違い](https://stackoverflow.com/questions/40492330/difference-between-constructor-and-connectedcallback-in-custom-elements-v1/40494899)（stackoverflowだが非常～にわかりやすい）
+
+※レンダリングの有無関係なく、挿入時には必ず呼び出される。例えば、並び替えリストなどの場合、リストが並び替えられたときにフックが呼び出される
+
+### できること
+- クラスのプロパティに値を設定する(constructorと同じ）
+- APEXメソッドの呼び出し(constructorと同じ）
+- @api属性を持つPublic変数に対して操作を行うこと
+```js
+import { LightningElement, track } from 'lwc';
+
+export default class LifeCycle extends LightningElement {
+     @track variable;    
+     @api prop;
+     constructor() {
+        super();
+         this.variable = this.prop['myData']; 
+     }
+}
+```
+
+### できないこと
+- 自身のElementの属性や子要素となるElementの操作（自身のElementの属性や子要素となるElementはまだ存在していないため）
+```html:html
+<template>
+    <div>
+        sfbgfn
+    </div>
+    <lightning-button label="check access"></lightning-button>
+    <h1>abcd</h1>
+</template>
+```
+```js:js
+import { LightningElement, track } from 'lwc';
+
+export default class LifeCycle extends LightningElement {
+    @track variable;   
+   connectedCallback(){
+   // this.templateにはアクセスができるが、各要素はすべてnullとなる
+        console.log(this.template.querySelector('lightning-button'));
+        console.log(this.template.querySelector('div'));
+        console.log(this.template.querySelector('h1'));
+   }    
+}
+```
+## ③renderedCallback()
+要素の描画が完了した後に、このフックは呼び出される。このフックに関しては、前の2つのフックと異なり**子から親**へと呼び出しが連鎖する形となる。
+構築フェーズだけではなく、コンポーネントのフィールドが更新⇒再レンダリングされた際にも呼び出される。
+
+### できること
+- クラスのプロパティに値を設定する(constructorと同じ）
+- APEXメソッドの呼び出し(constructorと同じ）
+- 自身のElementの属性や子要素となるElementの操作（描画後のため、要素が存在する）
+```html:html
+<template>
+    {properties}
+    <lightning-button label="changePropertiesValues"></lightning-button>
+</template>
+```
+```js:js
+import { LightningElement, track } from 'lwc';
+
+export default class RenderedCallbackInLWC extends LightningElement {
+    @track properties = 'defaulted when component loads';
+    renderedCallback() {
+        var button = this.template.querySelector('lightning-button');
+        console.log(button.label);
+    }
+}
+```
+### 注意点
+`renderedCallback`はレンダリングが発生した場合に毎回呼び出されるため、不用意にフィールド値の更新などを行ってしまうと無限ループに陥ることがあるため注意が必要である
+```js
+export default class App extends LightningElement {
+  textValue = "";
+  handleChangeText(e) {
+    this.textValue = e.target.value;
+  }
+renderedCallback() {
+    // 次のような更新は無限ループを生む
+    //  this.textValue = this.textValue + "22";
+    
+    // 不要な更新を発生させないために、適切にガードする必要がある
+    if (!this.textValue) {
+      this.textValue = "test";
+    }
+  }
+``` 
+
 - サーバー間通信(MVC)とJSのAJAX(MVVM)との違い（セキュリティ）(750)
 - コンポーネント間のデータ受け渡し
     - 親から子供へのデータアクセス（参照、更新）
