@@ -169,7 +169,8 @@ export default class LifeCycle extends LightningElement {
 }
 ```
 - 自身のElementの属性や子要素となるElementの操作（自身のElementの属性や子要素となるElementはまだ存在していないため）
-```html:html
+
+```html
 <template>
     <div>
         sfbgfn
@@ -178,7 +179,7 @@ export default class LifeCycle extends LightningElement {
     <h1>abcd</h1>
 </template>
 ```
-```js:js
+```js
 import { LightningElement, track } from 'lwc';
 
 export default class LifeCycle extends LightningElement {
@@ -217,7 +218,7 @@ export default class LifeCycle extends LightningElement {
 
 ### できないこと
 - 自身のElementの属性や子要素となるElementの操作（自身のElementの属性や子要素となるElementはまだ存在していないため）
-```html:html
+```html
 <template>
     <div>
         sfbgfn
@@ -226,7 +227,7 @@ export default class LifeCycle extends LightningElement {
     <h1>abcd</h1>
 </template>
 ```
-```js:js
+```js
 import { LightningElement, track } from 'lwc';
 
 export default class LifeCycle extends LightningElement {
@@ -247,13 +248,13 @@ export default class LifeCycle extends LightningElement {
 - クラスのプロパティに値を設定する(constructorと同じ）
 - APEXメソッドの呼び出し(constructorと同じ）
 - 自身のElementの属性や子要素となるElementの操作（描画後のため、要素が存在する）
-```html:html
+```html
 <template>
     {properties}
     <lightning-button label="changePropertiesValues"></lightning-button>
 </template>
 ```
-```js:js
+```js
 import { LightningElement, track } from 'lwc';
 
 export default class RenderedCallbackInLWC extends LightningElement {
