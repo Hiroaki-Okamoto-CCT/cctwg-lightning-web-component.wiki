@@ -114,6 +114,8 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
               ```
 # コンポーネントのシーケンス（Lifecycle）(750)
 LWCのコンポーネントが生成されてから、DOMに挿入されページがレンダリングされるまでには下記のような過程をたどる。LWCではこの過程の途中で任意の処理が行えるように、いくつかのライフサイクルフックが用意されている。
+（参考）[ライフサイクルフロー](https://developer.salesforce.com/docs/component-library/documentation/en/lwc/lwc.create_lifecycle_hooks_intro)
+
 ![画像の説明](https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component/wiki/phase-mount.png)
 ## ①constructor()
 LWCでは、構築の初段階としてDOMに挿入する空のElemenを生成する(`document.createElement`相当)。
