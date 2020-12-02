@@ -61,7 +61,7 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
 
               ```:lwcSettingWizard.js
               export default class LwcSettingWizard extends LightningElement {
-                  basicSettings;
+                  greeting = 'Hello World';
               }
               ```
               
@@ -71,7 +71,7 @@ https://github.com/Hiroaki-Okamoto-CCT/cctwg-lightning-web-component.git
               import { LightningElement, api } from 'lwc';
               export default class LwcSettingWizard extends LightningElement {
                   // 他のコンポーネントに公開する場合
-                  @api basicSettings;
+                  @api greeting ;
               }
               ```
               - クラス内で定義した変数については、変数の値が変更されると、同名のコンポーネント(html）は再レンダリングされる。
